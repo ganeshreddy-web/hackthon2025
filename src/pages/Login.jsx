@@ -1,52 +1,40 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-export default function Login() {
-  const [form, setForm] = useState({ email: "", password: "" });
+const Login = () => {
   const navigate = useNavigate();
+  const [role, setRole] = useState('student');
+  const [creds, setCreds] = useState({ email: '', password: '' });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
+  const handleLogin = (e) => {
     e.preventDefault();
-    const storedUser = JSON.parse(localStorage.getItem("user"));
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    const validUser = users.find(u => u.email === creds.email && u.password === creds.password);
 
-    if (
-      storedUser &&
-      storedUser.email === form.email &&
-      storedUser.password === form.password
-    ) {
-      alert("Login successful!");
-      navigate("/dashboard");
+    if (validUser) {
+      localStorage.setItem('currentUser', JSON.stringify({ ...validUser, role }));
+      navigate('/dashboard');
     } else {
-      alert("Invalid credentials!");
+      alert('Wrong credentials. Please check email/password.');
     }
   };
 
   return (
-    <div className="form-container">
-      <h2>Login</h2>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        <button type="submit">Login</button>
-      </form>
+    <div className="container">
+      <div className="card">
+        <h2>System Login</h2>
+        <div className="switch-container">
+          <div className={`switch-opt ${role === 'student' ? 'active' : ''}`} onClick={() => setRole('student')}>Student</div>
+          <div className={`switch-opt ${role === 'teacher' ? 'active' : ''}`} onClick={() => setRole('teacher')}>Teacher</div>
+        </div>
+        <form onSubmit={handleLogin}>
+          <input required type="email" placeholder="Email" onChange={(e) => setCreds({...creds, email: e.target.value})} />
+          <input required type="password" placeholder="Password" onChange={(e) => setCreds({...creds, password: e.target.value})} />
+          <button type="submit" className="btn">Login as {role}</button>
+        </form>
+        <p onClick={() => navigate('/register')} style={{cursor:'pointer', color:'var(--pro-blue)', marginTop:'10px'}}>Register first</p>
+      </div>
     </div>
   );
-}
+};
+export default Login;
